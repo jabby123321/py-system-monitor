@@ -1,5 +1,6 @@
 import psutil
 import time
+import readability_tools
 from collections import OrderedDict
 from itertools import islice
 
@@ -29,6 +30,15 @@ class NetworkStats:
     self._history_recv[t] = counters.bytes_recv
     self._history_sent[t] = counters.bytes_sent
 
+
+  def __str__(self: NetworkStats) -> str:
+    speed_send, speed_recv  = self.get_current_speed(no_update=True)
+    send_str = readability_tools.to_human_readable_units(
+      speed_send, additional_suffix="/s")
+    recv_str = readability_tools.to_human_readable_units(
+      speed_recv, additional_suffix="/s")
+    return f"Outbound: {send_str}\nInbound: {recv_str}"
+
   def poll(self: NetworkStats) -> None:
     """Updates values stored in NetworkStats
 
@@ -39,6 +49,7 @@ class NetworkStats:
     counters = psutil.net_io_counters()
     self._history_recv[t] = counters.bytes_recv
     self._history_sent[t] = counters.bytes_sent
+
 
   @staticmethod
   def __calculate_speed(history: OrderedDict[int,int]) -> int:

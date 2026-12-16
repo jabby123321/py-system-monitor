@@ -1,12 +1,14 @@
 import cpu
 import ram
 import disk
+import network
 
 import time
 import sys
 
 def main():
     cpu.initialise_history()
+    ns = network.NetworkStats()
 
     try:
         while True: 
@@ -22,6 +24,10 @@ def main():
 
             print("Disk Usage")
             print(str(disk.get_percentage()) + "%")
+
+            print("Network Throughput:")
+            ns.poll()
+            print(str(ns))
 
             print("--------------------------------------------------")
             time.sleep(1)
